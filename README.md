@@ -1,261 +1,144 @@
-# Back in the Family
+<p align="center">
+  <img src="docs/assets/github-banner.png" alt="Back in the Family — Born here. Die here. Repeat." width="100%" />
+</p>
+
+<p align="center">
+  <strong>A deterministic reincarnation life-sim in Rust &amp; WebAssembly, with sparse AI at narrow, verifiable seams.</strong>
+</p>
+
+<p align="center">
+  <a href="https://back-in-the-family.2290698778.workers.dev">Play Online</a> ·
+  <a href="https://youtu.be/8kBnMgjfPtY">Watch Demo (2:56)</a> ·
+  <a href="#deploy-to-cloudflare">Deploy to Cloudflare</a> ·
+  <a href="docs/llm-probe.md">Eval Benchmark</a> ·
+  <a href="LICENSE">Apache-2.0</a>
+</p>
+
+---
 
 *Born here. Die here. Repeat.*
 
-A reincarnation life-sim set in a small American town where, after a Halloween clerical error at the local branch of the underworld, everyone who dies in town can only be reborn into the town's own newborns.
+After a Halloween filing error at the local branch of the Underworld Bureau, everyone who dies in this small American town can only be reincarnated back into the town's own newborns. You live a life, accumulate debts, favors, and grudges, pass away, spend joss paper at your Underworld desk to haunt or send dreams to the living, and come back in a new body among neighbors who still remember who you used to be.
 
-Built for Kiroween 2026 (Frankenstein category). Development is done with Kiro CLI; the `.kiro/` directory (steering, specs) is part of this repository.
+Underneath the game is a simulation architecture experiment: instead of putting a language model behind every villager, **deterministic Rust code owns world state, rules, and legality**, and hosted AI enters only at two narrow seams where judgment or prose actually adds something—while keeping exported replays bit-exact with zero model calls.
 
-Baseline: spec 5, `underworld`, is done, audited (`docs/underworld-audit.md`) and deployed (2026-11-16): the deterministic life simulation includes Souls waiting for rebirth, joss paper, dreams, hauntings, Bribes, birth slots, imported vessels, rebuilt bodies and recorded external decision-node choices. That spec shipped replay version 4. The web shell (`web/`) is built — a Svelte 5 + Vite page that loads the WASM in a dedicated Web Worker and shows the tick, checksum and ticks-per-second, together with the Web_Build (into `web/dist`), the Type_Check, Unit_Tests and Smoke_Test gates, and the Cloudflare deploy workflow (enabled: every green push to `main` deploys to <https://back-in-the-family.2290698778.workers.dev>). The `llm-probe` spec is also built (the Probe_Runner in `eval/probe/`, the locked evaluation cards in `eval/cards/`, its Results in `eval/results/`, and the Report `docs/llm-probe.md`).
+## Try It
 
-First-playable local status (2026-11-20): spec 6 is **accepted and audited locally**; see the [final audit](docs/first-playable-audit.md) and the gate and smoke evidence in `docs/kiro-log.md`. The rules-only browser loop includes the Narrator and Player_Node choices, Rebuilt_Body Set/Adjust Customization, Snapshot and stop seams, clock pacing, the unanswered-node advancement gate, Town_View, four template scenes, panels and the recorded playthrough. Replay version 5 (Canon version 6) consumes these inputs; versions 2, 3 and 4 are rejected, and native/WASM parity uses regenerated v5 fixtures. The browser Smoke_Test exercises choices, death, a template-text dream, Imported_Vessel rebirth and continued second-life play, comparing every recorded checksum. Spec 6 was pushed to `main` as `223cbf3`; the existing static production path is retained, and the main/static/publisher workflow succeeded for source `cab87be498a12cf4043c3c326b1dbc2ba1ff4991` (run `45321550513`, attempt `1`). At its acceptance, the Spec 6 slice used project-drawn placeholder shapes and included no third-party media, model calls, generated presentation text, haunting or Bribe UI controls, or deploy button.
+- **Live web build (rules-only, zero model calls):** <https://back-in-the-family.2290698778.workers.dev>
+- **3-minute walkthrough video:** <https://youtu.be/8kBnMgjfPtY>
+- **To replay the town from the demo video:** expand **Advanced** before pressing **Start**, set seed `208` and Town size `50`.
 
-## Life Unfolds and Obituary (Specs 9–10)
+The public site runs purely as static assets in a browser Web Worker (`Rules_Default` for NPC choices and deterministic obituary templates). A separate code-gated deployment enables live Cloudflare Workers AI (`@cf/cloudflare/clef` and `@cf/meta/llama-3.3-70b-instruct-fp8-fast`) behind a Durable Object rate limiter, or you can deploy your own copy on Cloudflare below and opt in on your own account.
 
-Spec 9's Life Unfolds implementation and portrait expansion are delivered, and the Author accepts LU-P1 at reviewed repair `6b692f5`. Start creates a paused town with an actual name, age and family; optional Advanced settings accept a seed and 40–60 residents. Life runs at five days per second, Read at one. Skip ahead temporarily uses the existing Years pace until the next existing stop, then restores the previous pace without answering or resuming.
+## Architecture
 
-- Read-only native StoryBatch deliveries retain actual EventLog roles, dates, causes, names and Chronicle records in a world-bound notebook. Deterministic community-paper sentences separate Your life from real Around town news; bounded rendering never evicts facts. Technical details provide complete fact-file download and replay export.
-- All eight large scene families are implemented with licensed scenery and modern portraits plus original pixel backdrops/documents. Full text, Show all and Skip are immediately available without changing time or answering a choice. Default-Life Start-to-death-to-rebirth has been played through the actual local Worker/WASM page; its six inputs and all 5,375 checksums pass native replay verification. The complete ordinary/judge local gate group and affected repairs are green; LU-P1 is accepted.
-- All existing choices, six Dream intents, Bribe, Haunt, three rebirth paths, Carry-over and paid rebuilt-body Set/Adjust remain accessible under native eligibility. Receipts do not establish spending or rebirth; current World facts and exact native outcomes remain separate.
-- LU-P1 polish keeps event-local names, kin and body context under stable life/Between lives headings. A matching actual Chronicle replaces the admitted choice transition in the main area; visible slips belong only to the current life/waiting phase, without deleting retained facts or transport state.
-- Skip ahead works while Playing or Paused through the existing advancement loop. A close-kin memorial adds no pause or choice: Show all/Skip/ordinary ticks keep its card until guarded Close or a genuine next scene, with exact same-day Death-caused inherited estate merged without a second performance.
-- Modern portrait pools select recorded sex and event-time age (baby, child, adult, elder; neutral/unknown kept distinct), while ID-bound hair/skin colors stay stable. Portraits and scenery use the same integer pixel scale, with flat lower frames and a complete indoor Bureau. The actual footer opens Credits and licenses.
-- The complete Author copy deck is integrated verbatim with section 13 > 12 > 11 > earlier precedence. Mechanical real-seed text for separate editorial review is `target/life-unfolds/copy-review-lu-p1.txt`; existing first-life non-debt witnesses and their required recorded inputs are in `target/life-unfolds/demo-seed-report.md`.
-- Biological Birth establishes historical age zero and infant imagery. Known historical ages use matching native birth-day/death-age facts, not later World ages; other arrivals do not imply biological birth or infancy. Artwork provenance and redistribution notices are documented [below](#selected-life-view-artwork).
+```text
+  Deterministic Core (crates/sim-core -> WebAssembly, 1 tick = 1 day)
+  Pure-integer Rust · Counter PRNG · 15-step daily loop · Causal EventLog · BLAKE3 checksum
+        |                                                      |
+        | Sparse NPC choice (dream / bribe):                   | Player death only:
+        | frozen recent history + 3 legal options              | read-only closed fact summary
+        v                                                      v
+  Decision Model (Workers AI clef)                     Generative LLM (Llama 3.3 70B)
+  Picks 1 option ID from the closed set                Writes one 40-110 word obituary
+        |                                                      |
+        | Validated locally -> recorded as                     | Checked by lexical guard ->
+        | TickInput alongside player actions                   | kept outside the checksum
+        v                                                      v
+  Bit-exact native & browser replay                    SHA-256-bound presentation sidecar
+  (0 model calls on replay)                            (template fallback when AI is off)
+```
 
-Spec 8 runtime is `bdc8bbd7388eef09d11db307f793a98c2ab791dc`; C5 delivery is `b0965db96b2a42609b25b2371822eac42852e5ab`. Its Author playtest is **functional PASS / visual-experience FAIL**, now superseded by Spec 9; frozen history is not rewritten. Approved [Life Unfolds](.kiro/specs/life-unfolds/tasks.md) and [Obituary](.kiro/specs/obituary/tasks.md) are delivered: complete read-only death-time kin, exact public/failure templates, one-shot Judge paragraphs, memory-only life history and an unchanged replay plus same-reply SHA-256-bound terminal-word sidecar. No importer/player or persistence is added. Named LU-P2 v4 release is verified at `05794477dab0504fbfd207d0ffa346761512b507`, full main46128864365/1 and dependent Judge46130496953/1 SUCCESS. The actual86-word Llama3.3-70B-FP8-Fast sample facts, late-after-rebirth ownership, Skip isolation and native raw file pairs pass. Three real calls were used; original v2/v3 factual failures are retained, and final Author wording experience remains pending. [Release identities, raw sample, factual summary and budgets](docs/life-unfolds-lu-p2.md). Public/generic inference stays default-off; private Judge Secret/namespace/counters and the own-account entry below stay unchanged.
+- **Deterministic core (`sim-core`):** Plain Rust structs (no ECS) running at 1 tick = 1 simulated day. Floating-point arithmetic, unordered maps, threads, clocks, and standard RNG crates are banned via `clippy.toml` and source-scanner tests. Random rolls are pure functions of `(seed, entity_id, stream_tag, tick, index)`. Living and dead residents are distinct enum variants, every soul occupies a single map slot, and every event folds into a rolling BLAKE3 checksum that matches bit for bit across native Rust and `wasm32`.
+- **Sparse decision seam (`worker-api` + `@cf/cloudflare/clef`):** When your ghost sends a dream or bribes the Magistrate, the core freezes a compact slice of recent history and computes a closed set of three legal options with bounded effects. The Worker asks `clef` for one ID; the browser validates it locally in WASM and records it as a normal `Choose` input. Replaying an exported `.replay.json` reproduces every daily checksum without calling any model. Timeouts, errors, or exhausted quotas fall back seamlessly to `Rules_Default`.
+- **Read-only obituary seam (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`):** On player death, a read-only observer hands closed recorded life facts to Llama 3.3 70B to draft a local-paper obituary. A lexical validator blocks invented names, causes of death, jobs, or unmodeled claims; failures fall back to deterministic templates. Presentation text never enters simulation state or checksums and exports as a SHA-256-bound sidecar file.
 
-## Deploy to Cloudflare
+## Model Evaluation (`eval/probe/`)
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/zbf1009/back-in-the-family/tree/cloudflare-deploy)
+Before wiring any model into the game, candidate local and hosted runtimes were evaluated against a locked benchmark of 142 scenario cards (`34` dev, `108` locked, `172` shuffled option-order pairs; keys locked before any model ran). Full methodology, commands, and numbers live in [`docs/llm-probe.md`](docs/llm-probe.md).
 
-Import the CI-published `cloudflare-deploy` artifact into **your own Cloudflare account**, not the `main` source tree or the private reviewer release. This is the single public deployment entry: one generic Worker with native `AI` and `ASSETS` bindings, prebuilt page/WASM/Worker bytes and the complete `LICENSE` and `NOTICE`. It needs no reviewer code, Secret or storage binding.
+| Runtime / Model | Option-order flip rate (172 shuffled pairs) | Notes |
+|---|---|---|
+| WebLLM Qwen3.5 0.8B (in-browser) | `47.1%` (`81/172`) | High positional sensitivity |
+| WebLLM Qwen3.5 2B (in-browser) | `41.9%` (`72/172`) | Still heavily order-dependent |
+| Workers AI Gemma 26B | `20.9%` (`36/172`) | Moderate positional flips |
+| DeepSeek reasoning reference | `19.8%` (`34/172`) | Strongest plausibility, still flips on reorder |
+| **Workers AI `clef` (27B)** | **`0.0%` (`0/172`)** | **`85%` acceptable, `0` illegal outputs** |
 
-### Import settings
+Because `clef` achieved zero order flips and zero illegal outputs while remaining weak on subtle single-trait contrast pairs (`4/15`), deterministic rules keep ownership of option legality, effect bounds, and personality priors, while `clef` chooses safely inside the closed set.
 
-- Confirm the imported ref is `cloudflare-deploy` and choose a new Worker name in your copied configuration so deployment cannot overwrite an existing Worker.
-- Use the imported repository root (`/`) and leave the **application build command empty**. No Rust, wasm-bindgen or Vite application build is needed; the checked application bytes are already included.
-- Set Workers Builds environment variables `NODE_VERSION=26.7.0` and `PNPM_VERSION=10.33.1`. The root package also pins `pnpm@10.33.1` and Wrangler `4.157.0`; keep its supplied lockfile. Installing this pinned deployment SDK is expected, not an application build.
-- Use `pnpm exec wrangler deploy` from that root. The supplied Wrangler configuration has `no_bundle: true`, deploys `./worker.js` and serves `./dist` through `ASSETS`; retain its native `AI` binding and Worker-first `/api` and `/api/*` routing.
+> Note: License URLs for `@cf/cloudflare/clef` and `@cf/cloudflare/clef-flash` were not published on their model pages at audit time (`docs/llm-probe-audit.md`); no third-party license claim is made for those hosted endpoints.
 
-The copy starts with `INFERENCE_ENABLED: "false"`: it is playable in rules-only mode using `Rules_Default`. Model use requires your explicit opt-in on your own account; it is not enabled by importing or clicking the button. Retain `MAX_REQUEST_BYTES: "16384"`, the cap on actual serialized UTF-8 request bytes—not a token/neuron conversion or a guarantee of ≤50 neurons.
+## Repository Layout
 
-The generic page-document default cap is **40 attempts**, not a server-enforced daily allowance. After opt-in, direct endpoint requests bypass that page cap and consume the account's shared Workers AI allocation; Free quota may be exhausted, Paid usage may incur charges, and provider/model availability is not guaranteed. This is separate from the private reviewer pool's **40 admissions per UTC day across all sessions**, **10 per session lifetime** and **86400-second session TTL**.
-
-### Verified public delivery
-
-The actual README button imported the permanent non-default ref into an owned disposable repository and deployed it through Workers Builds with an empty application build command and a pinned, SDK-only install. Real Create/Step/Run/Pause controls, checked page/WASM/Worker bytes, native AI/ASSETS, JSON API routing, disabled POST and SPA fallback were verified. The copy remained inference-disabled: **0 new model dispatches**, including **0 judge calls**. Its repository, Worker and Builds trigger/connection were cleaned up; the permanent button/ref and both production services were retained.
-
-| Observed delivery | Identity / result |
+| Path | Role |
 |---|---|
-| Source at import; successful main/static/publisher | `32100ed224595d0ec4d0645a0ae4e9cde640c7bf`; [run `45326300030/1`](https://github.com/zbf1009/back-in-the-family/actions/runs/45326300030/attempts/1) |
-| Permanent artifact at import | [`83dd1ae56f46f2f18c60619f1d9121b79b1408a8`](https://github.com/zbf1009/back-in-the-family/commit/83dd1ae56f46f2f18c60619f1d9121b79b1408a8), on [`cloudflare-deploy`](https://github.com/zbf1009/back-in-the-family/tree/cloudflare-deploy) |
-| Separate judge chain | [run `45328839414/1`](https://github.com/zbf1009/back-in-the-family/actions/runs/45328839414/attempts/1), success; original accepted judge identity remains `1701d2df26ede28c2a5ed422a6dbff0fcd7845dd` |
-| Published delivery documentation; successful main/static/publisher | `b152d6fc81d26731c84ab759aea007cdcabb72e8`; [run `45354247253/1`](https://github.com/zbf1009/back-in-the-family/actions/runs/45354247253/attempts/1), with separate [judge run `45357996605/1`](https://github.com/zbf1009/back-in-the-family/actions/runs/45357996605/attempts/1) successful |
-| Observed documentation artifact | [`899ad65f6c454311271d8f6e2d4b3f1e528ac5cf`](https://github.com/zbf1009/back-in-the-family/commit/899ad65f6c454311271d8f6e2d4b3f1e528ac5cf), after the import artifact above; deployment payload unchanged, excluding only provenance |
+| `crates/sim-core` | Pure-integer deterministic simulation engine, canonical encoding, BLAKE3 checksums, replay DTOs, `proptest` suites |
+| `crates/sim-wasm` | `wasm-bindgen` bridge and native-vs-WASM parity tests |
+| `crates/sim-cli` | Headless runner for recording, bit-exact replay verification, snapshots, 80-year batch checks, and timing |
+| `web/` | Svelte 5 + TypeScript browser app running WASM inside a dedicated Web Worker, plus unit and Playwright smoke tests |
+| `worker-api/` | Cloudflare Worker serving static assets and bounded `/api/decision` & `/api/obituary` endpoints (plus Durable Object judge gate) |
+| `eval/` | Locked 142-card benchmark (`eval/cards/`) and browser/hosted evaluation harness (`eval/probe/`) |
+| `fixtures/` | Golden v5 parity replays and grading fixtures |
+| `.kiro/` | Steering rules (`.kiro/steering/`) and 11 specification directories (`.kiro/specs/`) |
+| `docs/` | Architecture notes, evaluation report (`llm-probe.md`), milestone audits, and full development log (`kiro-log.md`) |
 
-Two platform limits are disclosed rather than hidden: the import initially hit GitHub's anonymous rate-limit 403 and continued through the same UI after its real reset; the initial manual Build's `commit_hash` was blank, so the copied commit/tree and bytes were fetched independently. Also, `no_bundle` avoids an application rebuild, **not** auxiliary module discovery: the actual upload had seven multipart modules, including four SDK WASM/HTML auxiliaries. The public Git tree is closed and the main Worker/game WASM/page bytes are exact; no closed allowlist or single-module claim is made for Cloudflare's uploaded module tree.
+## Quick Start
 
-See [permanent public delivery evidence and limitations](docs/slow-think-audit.md#permanent-public-delivery), including local/ignored proof paths. Spec7 tasks10.1–10.4 have final Spec PASS at source `cb264943170bf9fbe315f9704d15e1e6dc03cb71`, main/static/publisher45361194843/1 and Judge45364401590/1; the import/documentation identities above remain historical. The later named combined Spec9/10 LU-P2 release is separately documented above and changes neither generic own-account opt-in policy nor the protected reviewer pool.
+Prerequisites (tested on Linux):
+- [`rustup`](https://rustup.rs) — reads `rust-toolchain.toml` (Rust `1.99.1`, `rustfmt`, `clippy`, `wasm32-unknown-unknown`)
+- [`mise`](https://mise.jdx.dev) — reads `mise.toml` (`wasm-bindgen-cli 0.2.130`, Node `26.7.0`, `pnpm 10.33.1`)
+- System Google Chrome (only needed for the Playwright smoke tests; no browser is downloaded)
 
-## Build and test
+### Run the web app locally (no Cloudflare account needed)
 
-Prerequisites (Linux; commands below were run on Arch Linux):
+```sh
+mise install
+mise exec -- pnpm --dir web install --frozen-lockfile
+scripts/web-build.sh
+mise exec -- pnpm --dir web run preview   # http://localhost:4173
+```
 
-- [`rustup`](https://rustup.rs). It reads `rust-toolchain.toml`, which pins Rust 1.99.1 with `rustfmt`, `clippy` and the `wasm32-unknown-unknown` target; if that toolchain is not installed yet, `rustup toolchain install` (run in the repository) installs it.
-- [`mise`](https://mise.jdx.dev) with the project's `mise.toml`: `mise install` provides `wasm-bindgen-cli` 0.2.130 (it must equal the `wasm-bindgen` crate version in `Cargo.lock`; `scripts/check-wasm-bindgen.sh` checks this) and Node 26.7.0. Only the WASM steps need them.
+### Headless CLI & replay verification
 
-Everything, in one command (several minutes from a clean `target/`, mostly the Rust test suite and the web gates):
+```sh
+cargo run -p sim-cli -- record --seed 1 --ticks 2000 --random-inputs 120 --out /tmp/run.replay.json
+cargo run -p sim-cli -- replay /tmp/run.replay.json          # exits 0 and prints "ok <path>"
+cargo run -p sim-cli -- batch --seeds 1..=20 --ticks 2000    # invariants + round-trip verification
+cargo run --release -p sim-cli -- measure                    # native timing for one 80-year life (29,200 ticks)
+```
+
+You can also export any browser playthrough from **Technical details → Export replay** and verify it locally with `sim-cli replay world-1.replay.json`.
+
+### Full quality gates
 
 ```sh
 scripts/gates.sh
 ```
 
-It runs `cargo fmt --check`, a check that `sim-core`'s normal dependency tree has no `rand` or `getrandom`, `cargo clippy --workspace --all-targets -- -D warnings` (plus wasm32 clippy), `cargo test --workspace`, `sim-cli batch --seeds 1..=20 --ticks 2000` (release build; invariants after every tick and a record-and-verify round trip per seed), `sim-cli batch --seeds 1..=5 --ticks 29200 --require-targets` (passive 80-year runs: invariants and life-sim targets gated, underworld counts report-only), `sim-cli batch --seeds 1..=5 --ticks 29200 --devoted --require-reachability` (Devoted 80-year runs: invariants and eight applied underworld totals gated; birth claims, affordability candidates and life-sim targets report-only), the `bench`-feature test, `cargo test -p sim-wasm --target wasm32-unknown-unknown` (the fixtures replayed in Node), and `scripts/wasm-build.sh` (release build, `wasm-bindgen --target web` into `target/wasm-pkg`, and a check that every output file is under 25 MiB).
+Runs formatting, dependency bans (`rand`/`getrandom` forbidden in `sim-core`), native + `wasm32` Clippy, all Rust/WASM/web/worker/probe unit and property tests (100+ `proptest` and `fast-check` properties), 80-year headless batch checks, production Web/Worker builds, offline deployment-artifact verification, and Playwright browser smoke tests.
 
-Tests only: `cargo test --workspace` (the property tests take about two and a half minutes in a debug build).
+## Deploy to Cloudflare
 
-### Command-line runner
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/zbf1009/back-in-the-family/tree/cloudflare-deploy)
 
-```sh
-cargo run -p sim-cli -- --help
-cargo run -p sim-cli -- record --seed 1 --ticks 2000 --random-inputs 120 --out /tmp/run.replay.json
-cargo run -p sim-cli -- replay /tmp/run.replay.json      # exit 0 and "ok", or exit 1 and the first divergent tick
-cargo run -p sim-cli -- snapshot --replay /tmp/run.replay.json --at 500 --out /tmp/snapshot.json  # read-only Snapshot JSON at tick 500
-cargo run -p sim-cli -- batch --seeds 1..=20 --ticks 2000 # invariants after every tick, in-memory record and verify
-cargo run -p sim-cli -- batch --seeds 1..=5 --ticks 29200 --require-targets # passive: gate life-sim targets
-cargo run -p sim-cli -- batch --seeds 1..=5 --ticks 29200 --devoted --require-reachability # gate eight applied underworld totals
-cargo run -p sim-cli -- check-size target/wasm-pkg --max-bytes 26214400
-cargo run --release -p sim-cli -- measure                 # native timing of one 80-year lifetime (29,200 daily ticks)
-```
+The button imports the CI-published `cloudflare-deploy` artifact branch (prebuilt `dist/`, `worker.js`, `LICENSE`, `NOTICE`, and pinned Wrangler config—no Rust or Vite build required):
 
-`scripts/measure-wasm.sh` builds the WASM module with the `bench` feature and runs the same measurement in Node. One tick is one day.
+- **Branch / ref:** `cloudflare-deploy` (pick a new Worker name in your copied repo)
+- **Root directory:** `/` with an **empty application build command**
+- **Environment variables:** `NODE_VERSION=26.7.0`, `PNPM_VERSION=10.33.1`
+- **Deploy command:** `pnpm exec wrangler deploy`
 
-### Fixtures
+Copied deployments start with `INFERENCE_ENABLED: "false"` and `MAX_REQUEST_BYTES: "16384"`, playable immediately in rules-only mode (`Rules_Default` + template obituaries). Enabling Workers AI is an explicit opt-in on your own Cloudflare account; keep in mind that direct endpoint requests consume your account's Workers AI quota. Full artifact verification and transport notes are documented in [`docs/slow-think-audit.md`](docs/slow-think-audit.md).
 
-`fixtures/parity/*.replay.json` are four version 5 golden replay files: three 2,000-tick pairwise fixtures and `seedU-underworld.replay.json` (seed 185, 2,053 ticks), which records an external `Choose` for an underworld node. The native and WASM parity tests replay them and compare every tick's checksum. `fixtures/parity/seed1-pairwise.snapshot-500.json` is the native Snapshot at tick 500 of the first file, compared byte for byte by `crates/sim-wasm/tests/parity.rs`. Regenerate them only after an intentional change to tick logic, random streams, the canonical encoding or the replay format: `scripts/regen-fixtures.sh`, twice, then compare SHA-256 manifests and per-tick checksum arrays. A replay-version-only migration keeps simulation checksums unchanged. Details are in `fixtures/parity/README.md`.
+## Development Process & Docs
 
-Kiro hooks were tried and removed on 2026-11-04: they ran only on the agent's edit-tool saves and on task completions, and their output did not reach the agent. The evidence is in `docs/kiro-log.md` and `docs/sim-core-skeleton-audit.md`; `sim-cli batch` is now a gate step instead.
+Built for **Kiroween 2026 (Frankenstein category)** using a spec-first workflow organized into 11 specs under [`.kiro/specs/`](.kiro/specs/) and three always-loaded steering files under [`.kiro/steering/`](.kiro/steering/). Specs 1–3 were designed and executed end-to-end in Kiro CLI; from Spec 4 onward, leaf implementation continued under the same `.kiro/` specifications, steering prohibitions, and automated gates using an auxiliary terminal workbench (`omp`).
 
-Other documents: `docs/tick-granularity.md` (measurement behind the 1-day tick), `docs/sim-core-skeleton-audit.md` (requirement-by-requirement check of the first spec), `docs/kiro-log.md` (how Kiro was used).
-
-### Web app (`web/`)
-
-The browser front end lives in `web/`. It needs Node and pnpm from `mise`, and the Smoke_Test needs the system Google Chrome (it is driven through `channel: 'chrome'` and downloads no browser of its own). Run each command from the repository root.
-
-1. Install the pinned tools and the pnpm dependencies:
-
-   ```sh
-   mise install
-   mise exec -- pnpm --dir web install --frozen-lockfile
-   ```
-
-2. Web_Build — build the WASM, then the web app into `web/dist`, with the per-file size, `.wasm` byte-identity, main-bundle boundary, leak and media-inventory checks. `web/assets/ASSETS.json` lists each deployed media file as `{ "path": "path/relative/to/dist.png", "source": "project" }` or names a pack credited in the third-party table below; the local life-view inventory registers the three selected PNG atlases:
-
-   ```sh
-   scripts/web-build.sh
-   ```
-
-3. Local_Preview — serve `web/dist` on <http://localhost:4173> without contacting Cloudflare (Ctrl-C to stop):
-
-   ```sh
-   mise exec -- pnpm --dir web run preview
-   ```
-
-4. Smoke_Test — `@playwright/test` on the system Chrome against `web/dist` (no browser download); it starts its own preview server:
-
-   ```sh
-   mise exec -- pnpm --dir web run test:smoke
-   ```
-
-`scripts/gates.sh` runs offline against separately prepared pinned tools and dependency stores: the pnpm version check, Type_Check, Unit_Tests, Web_Build, Worker_Build and actual Worker runtime/router tests, then Artifact_Check and its built-input artifact/publisher consumer tests. Smoke_Test remains the last gate. Gates do not install dependencies or download tools.
-
-#### Decision Worker transport policy (Spec 7)
-
-The [Spec 7 design](.kiro/specs/slow-think/design.md) selects a project transport policy: [source Worker configuration](worker-api/wrangler.jsonc) explicitly sets `MAX_REQUEST_BYTES` to the string `"16384"` and `INFERENCE_ENABLED` to `false`. Same-origin, closed-schema Clef requests are capped by their actual serialized UTF-8 bytes; oversized requests return HTTP 413 `payload_too_large` and use the checked `Rules_Default` fallback. A missing cap is not filled with a default.
-
-This is not a token/neuron conversion or a guarantee of ≤50 neurons. The page-document default of 40 attempts is not a server limit: after explicit own-account opt-in, direct calls consume the account's shared quota, may exhaust Free allocation, and may incur Paid charges. Production retains the Spec 6 static hosting path; the separately enabled artifact publisher does not select hosted inference or change the copied project's default-off policy.
-
-#### Hosted candidate preparation and rollback (Spec 7, leaf 5.4)
-
-[`worker-api/hosted-candidate.jsonc`](worker-api/hosted-candidate.jsonc) is an offline deploy candidate, not a selected production config. Its draft Worker name is **not an approved release target**. It consumes the already checked `target/decision-worker/worker.js` with `no_bundle: true` and the same checked `web/dist`; it retains the source runtime date `2026-11-10`, native non-remote AI, exact and wildcard API Worker-first routing, SPA fallback, telemetry off, `MAX_REQUEST_BYTES: "16384"` and `INFERENCE_ENABLED: "false"`.
-
-After the existing builds are checked, `scripts/offline-gates.sh node scripts/check-hosted-candidate.ts` checks the pinned Wrangler config/API, source and bundle stamp, existing asset checks and production-path identity without rebuilding or deploying. Current production CI still runs `mise exec -- pnpm exec wrangler deploy` from `web/` with the byte-exact static `web/wrangler.jsonc`. Green `main`, existing `DEPLOY_ENABLED`, C3 or C4 acceptance, and permanent publisher approval do not select the candidate or enable inference; this checker grants no release authority.
-
-Later activation requires separate explicit Author approval after verified 5.3 and green checks. That approval must name the actual hosted target, checked revision, measured 16,384-byte cap, inference enablement and **automatic deployment on green `main`**. No approval or default from another scope inherits these decisions. Any workflow/config selection or enabling-variable change must be part of that separately approved release, not this preparation.
-
-The rollback plan is to turn hosted inference off and restore the prior assets-only `web/wrangler.jsonc` and `web/` static deployment path with its prior checked assets. Keep `Rules_Default` fallback while hosted inference is enabled. No push, deploy, activation or rollback command is currently authorized by leaf 5.4.
-
-#### Offline artifact preparation and Artifact_Check (Spec 7, leaves 6.1–6.2)
-
-The source tree builds and checks the application; an artifact tree contains only checked `dist/`, `worker.js` outside `dist`, in-root Wrangler config, pinned deploy metadata, `LICENSE`, [`NOTICE`](worker-api/artifact-deploy/NOTICE) and public provenance. It has no application build script, Rust/Vite dependencies, source, tests, probe data or model weights. The minimal private ESM package pins pnpm `10.33.1`, Wrangler `4.157.0` and its existing `@types/node` peer `26.6.6`.
-
-Run the separate structured lock preparation from the repository root when deploy metadata changes. It uses the existing prepared `target/gate-cache/node.path` and a structured selector to copy the minimal package's complete reachable deployment SDK graph from the healthy `web/pnpm-lock.yaml`, preserving peer contexts, native/optional/platform edges and resolution metadata without application or unreachable nodes. An owned temporary workspace isolates HOME, credentials/proxies and the network. No package-manager bootstrap, dependency install, application build or package scripts run. It writes only the generated deploy lock back; the web lock and all pinned versions stay untouched. It is **not** an install inside a gate or Artifact_Check.
-
-```sh
-set -eu
-bash scripts/prepare-artifact-metadata.sh
-# After the existing Web_Build and Worker_Build have produced checked bytes:
-artifact_work=$(mktemp -d target/artifact-example.XXXXXX)
-trap 'rm -rf -- "$artifact_work"' EXIT
-prepared=$(scripts/offline-gates.sh node scripts/stage-artifact.ts --prepare \
-  --output "$artifact_work/transport")
-envelope_sha=$(node -e 'const p=JSON.parse(process.argv[1]); if (!/^[a-f0-9]{64}$/.test(p.envelopeSHA)) throw new Error("Invalid checked envelope SHA"); process.stdout.write(p.envelopeSHA)' "$prepared")
-scripts/offline-gates.sh node scripts/check-artifact.ts \
-  --input "$artifact_work/transport" --envelope-sha "$envelope_sha"
-scripts/offline-gates.sh node scripts/stage-artifact.ts \
-  --input "$artifact_work/transport" --output "$artifact_work/candidate" \
-  --envelope-sha "$envelope_sha"
-```
-
-Preparation requires a fresh output directory and is the only path that collects checked build inputs and runtime license sources. It writes a self-contained private `inputs.json` beside `tree/`, including the exact source-bound license closure; that closure is not a public artifact file and never appears in public provenance. Capture the digest from the successful producer's JSON stdout independently of the transferred envelope, as above; never recompute the expected digest from a received envelope or public provenance. Ordinary checking and staging require `--envelope-sha` even for the default local identity (actual HEAD, run `local`, attempt `1`). For CI identities, pass the complete `--source-commit`, `--run-id` and `--run-attempt` tuple to preparation and every consumer, along with the independently captured digest for consumers.
-
-The commands above use the source checkout's general offline-gate wrapper and its prepared build tools. An independent consumer instead runs the copied check/stage/publish CLI from a fresh matching source checkout in a sanitized, loopback-only Node environment with its own prepared pinned checker SDK. It needs no Cargo executable or store, Rust toolchain or `rustc.path`, local Svelte license source, producer build outputs or borrowed dependency-directory links. Checking and staging validate the authenticated private closure and exact public bytes without collecting licenses, installing dependencies, rebuilding or contacting Cloudflare.
-
-After Web_Build, Worker_Build and Worker runtime/router tests, `scripts/gates.sh` captures preparation stdout and passes its digest explicitly to Artifact_Check, followed by the built-input artifact, publisher and per-boundary CLI consumer tests. It removes only its fresh owned transport on exit and keeps Smoke_Test last. This wiring does not claim full clean-gate, C4 or live-release acceptance.
-
-The gate/build job transports immutable checked bytes and an independently bound envelope digest to a separate publisher; the publisher never rebuilds. Its job and branch-write step are enabled under the separate permanent public deployment Author grant for tasks 10.1–10.4. Successful source workflow `45326300030/1` published the checked `refs/heads/cloudflare-deploy` at `83dd1ae56f46f2f18c60619f1d9121b79b1408a8`, bound to source `32100ed224595d0ec4d0645a0ae4e9cde640c7bf`, after predecessor `805ac01dfc7c66b2ccc8bcf109a3218a658f3045`; authenticated CI transport and the actual ref's closed public bytes were verified. The actual default-off button/import proof is recorded above and in the audit. Publication does not select the generic hosted candidate or alter the separate private reviewer release; any model opt-in uses the deployer's own account and shared Free/Paid quota, as described in NOTICE.
-
-**Historical permanent rollout decision (8.1, before the public-delivery grant):** C4's functional checkpoint was accepted using the separately authorized real button/infrastructure and Clef-applied replay evidence. At that checkpoint, permanent publisher writes, its target ref and the README Deploy button were **not authorized**; both hard-false guards remained unchanged. The released next steps were final local offline verification and audit through C5, not hosted activation or publication. The later permanent public deployment grant is a separate rollout decision, not authority inherited from C4 or C5.
-
-**Historical C5 local verification:** Complete offline gate coverage passed by continuous execution from a clean build, with the original failures retained and only affected checks resumed after local repairs—not a single-script exit-zero claim. Final real system-Chrome Smoke_Test passed 13/13; the checked Worker and WASM bytes still match accepted C4. The [independent audit](docs/slow-think-audit.md) separates local/fake evidence, retained real C3/C4 evidence and the release actions unauthorized in that historical scope. C5 made zero real model calls and no remote changes. Spec 6 was the last previously confirmed production release at C5; C5 did not query or deploy production. Its scope ended at C5 for review.
-
-CI transport uses MIT-licensed [`actions/upload-artifact` v4.6.2](https://github.com/actions/upload-artifact/blob/ea165f8d65b6e75b540449e92b4886f43607fa02/LICENSE) and [`actions/download-artifact` v4.3.0](https://github.com/actions/download-artifact/blob/d3f86a106a0bac45b974a628896c90dbdf5c8093/LICENSE), pinned to the exact revisions in those links. These CI actions are not distributed artifact runtime code.
-
-
-#### Private-code reviewer release (`judge-demo-release`)
-
-The separate [judge release](worker-api/judge.jsonc) adds private-code access to the existing native Decision demo while leaving the public rules-only game unchanged.
-
-The reviewer pool permits **40 application admissions per UTC day shared across all sessions** and **10 per session lifetime**, with a session TTL of **86400 seconds**. UTC midnight resets only the shared daily allowance; refresh, repeated login and redeploy do not reset a session's lifetime count. The stable reviewer namespace/pool and counters are retained across this public-delivery continuation; no new balance equality is claimed. Model failure, invalid output, timeout or exhausted allowance uses the existing `Rules_Default` fallback; a reserved admission is not refunded when dispatch fails.
-
-Reviewer code is delivered privately and kept outside the repository and artifacts; neither code nor session tokens belong in URLs or Web Storage. This independent judge release did not authorize the public button or permanent artifact publication; those are enabled by the later, separate public-delivery grant and use the generic default-off artifact, not the reviewer release. Local checks in `docs/kiro-log.md` are not a live-release acceptance claim.
-
-### LLM probe (`eval/probe/`)
-
-The probe runs the locked evaluation cards (`eval/cards/`) against the candidate runtimes and writes Results under `eval/results/`; the Report is `docs/llm-probe.md` and the requirement-by-requirement audit is `docs/llm-probe-audit.md`. Every command below runs from the repository root through `pnpm --dir eval/probe run probe <command>` (written `probe <command>` in the list; wrap it as shown in the first block). The package is separate from `web/` and nothing under `web/src` may import from `eval/` (the `check-web-imports` gate).
-
-Never open or print the files under `eval/cards/` that are marked locked or blind, and never commit the root `env` file (it is gitignored; only the commands that call Workers AI read it, and only after every other check passed).
-
-1. Install, then the local checks (no network, no token, no `env`):
-
-   ```sh
-   mise install
-   mise exec -- pnpm --dir eval/probe install --frozen-lockfile
-   mise exec -- pnpm --dir eval/probe run probe check-manifest        # the eval/cards Manifest must hash to the pinned value
-   mise exec -- pnpm --dir eval/probe run typecheck
-   mise exec -- pnpm --dir eval/probe run test:unit
-   mise exec -- pnpm --dir eval/probe run probe check-web-imports     # no file under web/src imports from eval/
-   ```
-
-2. Screening and preflight (`--combo` takes a Combination ID from `eval/probe/combinations.json`, for example `workers-ai/clef`):
-
-   ```sh
-   mise exec -- pnpm --dir eval/probe run probe screen [--write] [--exclude-unpinned]
-   mise exec -- pnpm --dir eval/probe run probe preflight --combo <id> [--force]
-   ```
-
-3. Workers AI Smoke_Calls on Dev_Cards only (needs the root `env` token):
-
-   ```sh
-   mise exec -- pnpm --dir eval/probe run probe smoke --combo <id> [--count <n>] [--task D|S] [--timeout-ms <ms>] [--max-tokens <n>] [--diagnose]
-   ```
-
-4. Runs. `dev-run` uses the Dev_Cards; `locked-run` uses the Locked_Cards, writes a ledger entry and needs an approval ID from `eval/probe/approvals.json`. A resumed run takes only `--resume`:
-
-   ```sh
-   mise exec -- pnpm --dir eval/probe run probe dev-run --combo <id> [--task D|S|DS] [--approval <id>] [--timeout-ms <ms>]
-   mise exec -- pnpm --dir eval/probe run probe locked-run --combo <id> --task D|S|DS [--approval <id>] [--timeout-ms <ms>] [--rerun-reason <text>]
-   mise exec -- pnpm --dir eval/probe run probe locked-run --resume <entry-id> [--approval <id>] [--timeout-ms <ms>]
-   ```
-
-5. Browser Combinations (WebLLM, transformers.js) run in the Probe_Page. `page-serve` builds and serves it on `localhost:4318` and prints a new empty Fresh_Profile directory (Ctrl-C to stop). `page-bundle` writes the cards bundle the page loads; `ingest` reads the JSON export the page produces; `regrade` re-grades a stored Results file:
-
-   ```sh
-   mise exec -- pnpm --dir eval/probe run probe page-serve
-   mise exec -- pnpm --dir eval/probe run probe page-bundle --combo <id> --split dev|locked --task D|S|DS [--timeout-ms <ms>] [--rerun-reason <text>]
-   mise exec -- pnpm --dir eval/probe run probe ingest --file <export.json>
-   mise exec -- pnpm --dir eval/probe run probe regrade --results <results.jsonl>
-   ```
-
-6. Later commands. `derive` builds a `perm_avg` Derived_Run from the stored `single` Results (no network, no `env`, no budget, no ledger line; `--verify` is a boolean flag); `ingest-reference` stores an External_Reference_File under `eval/results/external/<label>/` (no request, no `env`); `ledger` prints the ledger:
-
-   ```sh
-   mise exec -- pnpm --dir eval/probe run probe derive --combo <perm_avg combination id> --split dev|locked --approval <id> [--task D] [--verify]
-   mise exec -- pnpm --dir eval/probe run probe ingest-reference --file <external-reference.json>
-   mise exec -- pnpm --dir eval/probe run probe ledger
-   ```
-
-7. Status and Report. `phase-status` prints the phase state and the pass results from the stored grades; `report` regenerates `docs/llm-probe.md` from the ledger, the Results and the approvals on `HEAD`:
-
-   ```sh
-   mise exec -- pnpm --dir eval/probe run probe phase-status
-   mise exec -- pnpm --dir eval/probe run probe report
-   ```
-
-The grading golden file in `fixtures/grading/` is regenerated only on purpose with `scripts/regen-grading-golden.sh`; read the diff afterwards. `scripts/gates.sh` runs the probe install, `check-manifest`, Type_Check, Unit_Tests and `check-web-imports`; it sends no request and reads no `env`.
-
-The licenses of the Clef models (`@cf/cloudflare/clef`, `@cf/cloudflare/clef-flash`) are **unverified**: the Hugging Face license URL was not visible on the official model pages (audit gap 12 in `docs/llm-probe-audit.md`). Until the Author checks it, no license is claimed for them here.
+- [`docs/kiro-log.md`](docs/kiro-log.md) — chronological engineering log (spec reviews, fault injections, hook experiments, and tool handoffs)
+- [`docs/llm-probe.md`](docs/llm-probe.md) — locked 142-card model evaluation report
+- [`docs/tick-granularity.md`](docs/tick-granularity.md) — daily vs. weekly tick benchmark
+- [`docs/development-roadmap.md`](docs/development-roadmap.md) & `docs/*-audit.md` — milestone audits and release records
 
 ## Prior work disclosure
 
@@ -271,6 +154,9 @@ The licenses of the Clef models (`@cf/cloudflare/clef`, `@cf/cloudflare/clef-fla
   through the commit history.
 
 ## Third-party libraries and assets
+
+<details>
+<summary>Rust workspace dependencies (<code>Cargo.lock</code>)</summary>
 
 The Name_List in `crates/sim-core/src/names.rs` is the project's own: written for this project, Apache-2.0 (same as the repository). It is not third-party data.
 The Magistrate's name in `crates/sim-core/src/underworld/magistrate.rs` is also the project's own, not third-party data. The underworld implementation added no new third-party package; the only Rust lockfile change adds the already-listed `proptest` as a `sim-cli` test dependency.
@@ -366,6 +252,8 @@ The Rust rows match `Cargo.lock` (versions) and the crates' manifests (SPDX stri
 
 More entries are added here as libraries and assets arrive.
 
+</details>
+
 ### Selected life-view artwork
 
 | Name | Version | License | Used for |
@@ -400,6 +288,9 @@ and the existing distribution NOTICE retain provenance. `/credits.html` supplies
 accessible source, creator-profile, license and modification records. Attribution
 implies no endorsement or additional downstream restrictions. Author-approved
 local art expansion does not authorize publication.
+
+<details>
+<summary>Web app (<code>web/</code>) and eval probe (<code>eval/probe/</code>) dependencies (<code>pnpm-lock.yaml</code>)</summary>
 
 ### Web app (`web/`) dependencies
 
@@ -453,6 +344,8 @@ Transitive packages that matter for the Probe_Page or carry a non-permissive lic
 | `lightningcss` (and `lightningcss-linux-x64-gnu`) | 1.33.0 | MPL-2.0 | Transitive (`vite`, in both `web/` and `eval/probe/`): CSS tooling at build time only; not modified, not bundled |
 
 Development tools (not linked into any build output): `wasm-bindgen-cli` 0.2.130 (MIT OR Apache-2.0), Node.js 26.7.0 (MIT) and `pnpm` 10.33.1 (MIT), all pinned in `mise.toml`.
+
+</details>
 
 ## License
 

@@ -2,6 +2,8 @@
 
 A running record of how Kiro was used on this project: spec iterations, hook catches, steering fixes, and problems with Kiro itself. Entries are written when things happen and are not edited afterwards except to fix typos. Later corrections are added as new entries.
 
+> **Workflow note (added 2026-12-02):** Specs 1–3 (`sim-core-skeleton`, `web-shell`, `llm-probe`) were designed, implemented, fault-injected, and audited end-to-end in **Kiro CLI 3.0.0**. From Spec 4 (`life-sim`) onward, to stay within hackathon credit limits while preserving the same `.kiro/` specification, steering, and gate contracts, leaf coding tasks ran in an auxiliary terminal workbench (`omp`), with Kiro CLI leading specs, steering, and final audits through Spec 5 (see [`Division of labor from spec 4 (life-sim) on`](#division-of-labor-from-spec-4-life-sim-on-2026-11-10) on 2026-11-10) and continuing under the same three-file spec workflow from Spec 6 (`first-playable`) through Spec 10 (`obituary`) and `judge-demo-release` (see [`temporary OMP document handoff`](#spec-first-playable--temporary-omp-document-handoff-2026-11-16) on 2026-11-16). Historical entries below are preserved verbatim without retroactive edits.
+
 ## 2026-11-04
 
 ### Session setup
@@ -3915,3 +3917,9 @@ scripts/offline-gates.sh cargo run --locked --offline -q -p sim-cli -- audit-rep
 - V4 source05794477da completes full main46128864365/1 and checked Judge46130496953/1. The actual86-word paragraph now receives repayments on4 loans, makes4 demands to3 people, gives the correct names/kin/age60/dateY15D263, recorded229012 estate/actual heirs and2 people burning paper. Its raw words are personally read against frozen facts; final Author wording experience remains pending, not an invented acceptance or corpus success rate.
 - While narration is pending, actual One day advances5373→5374 and legal Borrow/One day reaches5375. Naturally late text remains only under Your life as Nadine Bradley; Skip5375→5375 is presentation-only, and controls stay usable. Original replay/sidecar pair SHA dae13a30e722382d60f0bcdb58216665c957a1c92d43784c044c077dd4de074e matches exact page text/facts/provenance and native replay returns ok. Public v4 template/pair3ddacc91… and all ten bytes/hashes on both sites pass with0 model calls; exports do not call models.
 - Cumulative actual models3/10, decisions0; server2026-11-28T09:34:52Z shows daily37 and surviving session7 remaining. No refunds, re-login/session churn, Secret/namespace/counter reset or alternate resource is used. The Author's exhaustion-next-authorization policy remains binding. Full source/CI/artifact/version/raw-word/fact/usage details and preserved failures are in docs/life-unfolds-lu-p2.md and local target/lu-p2-release proofs; status-only publication also waits both chains before final handoff.
+
+## 2026-12-02
+
+### Pre-submission repository polish
+- Refreshed `README.md` with project banner (`docs/assets/github-banner.png`), architecture overview, locked 142-card eval summary, public demo video link (`https://youtu.be/8kBnMgjfPtY`), and quick-start/deploy instructions, while keeping all third-party artwork/library attribution tables intact for `web/scripts/check-deploy.ts` and `scripts/artifact-inputs.ts`.
+- Added the top-of-file workflow summary note in `docs/kiro-log.md` pointing readers directly to the original 2026-11-10 and 2026-11-16 handoff entries without altering any historical entry. No simulation, WASM, web, or Worker runtime files were changed.
