@@ -34,15 +34,16 @@ Tick granularity: **1 day per tick**. Decided by the author on 2026-11-04, after
 
 ## LLM boundary
 
-- Two task types, only one of which goes to a model:
-  - **Closed-set decision (D)**: the decision model (Workers AI clef) picks one option ID from 2–5 rule-generated options for a key NPC. Rules supply the options, personality priors and filtering.
+- Two simulation task types remain; generated presentation narration is a separate, noncanonical path:
+  - **Closed-set decision (D)**: the decision model (Workers AI clef) picks one option ID from 2–5 rule-generated options for a key NPC. Rules own the options and filtering. In Spec 7 the rule-scored personality prior determines Rules_Default; Clef sees the rendered character facts, not the numerical prior. An option comparison does not establish personality quality.
   - **Structured fact synthesis (S)**: computed by rules from the event log (causal pointers, closed enums, event-ID evidence); graded judgements use rule thresholds. No model call.
 - Validation before use (decision-model output): the output parses; option IDs are in the set; every referenced person and event exists; enum values are legal. Invalid output falls back to the rules default.
 - Effects are clamped to rule-computed bounds. Survival guarantees are outside the model's reach. State is re-validated at apply time.
 - Context is frozen when the node fires and rendered to text from simulation state.
-- **Waiting**: inference is async. At a node the simulation is paused anyway (the scene is playing); the presentation layer waits up to **10 s by default**, then uses the rules default. Players can change the limit or turn waiting off (then the default applies as soon as the scene ends).
-- **Recording**: every decision-model result that the simulation consumes goes into `TickInput` with the node ID, the chosen option, and a model fingerprint. Flavor text (dialogue, dreams, obituaries) is recorded as a presentation payload excluded from the checksum, so replays show the same words.
-- **Request budget** (server inference): one decision-model request per node; per-session rate limit; daily cap; rules default when the budget runs out.
+- **Waiting**: for the Spec 7 Underworld triggers, the Sim_Worker holds tick advancement until the decision is submitted or falls back. No scene is needed to start the wait. The player can wait up to **10 s by default**, skip inference with a zero wait limit, or use the rules immediately for the pending request. The existing dream scene still starts only after the resolution tick.
+- **Recording**: the same-tick Underworld decision records `Choose` with the trigger sequence, option ID and model fingerprint; replay uses the recorded input, not the model. Future flavor text (dialogue, dreams, obituaries) is a presentation payload excluded from the checksum, so replays can show the same words.
+- **Obituary narration (approved Spec10):** own-player death only, using Spec9 facts plus a complete read-only death-time kin summary outside World/RNG/checksum/replay v5. Judge Llama3.3-70B-FP8-Fast40–110-word text shares the existing AI binding/40UTC-day10-session pool without changing Clef or its hold. Public/failure text uses exact templates. The current run's ledger/latch is memory-only; a separate replay-hash-bound export records words. Browser replay loading/viewing, IndexedDB and recovery are not implemented by this Spec. Combined LU-P2 separately authorizes publication and at most10 real calibration/validation calls; prompt edits require Author confirmation.
+- **Request budget** (server inference): one decision-model request per eligible node; no retry; 10 s wait by default; page-session cap 40 by default and deployer-configurable; no application-owned daily counter or per-minute limiter; Rules_Default when the session cap, platform quota or any request fails. The page cap is not a server limit. Free accounts have a shared daily allocation; Paid usage may incur charges above it.
 
 ## Quality gates
 

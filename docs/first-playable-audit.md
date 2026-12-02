@@ -1,6 +1,6 @@
 # first-playable: requirement audit
 
-Audited locally by the planning session against the Spec 6 hand-off at `06fce9b8ed` and the saved execution evidence. The external terminal agent implemented and tested the work; this audit is the planning-side acceptance record. No push or deployment was performed. The clean full-gate result was recorded before the final test-only follow-up commit; the focused follow-up checks and their fail–restore–pass evidence are recorded separately in `docs/kiro-log.md` and under `/home/kaiki/.cache/back-in-the-family/first-playable/15.1/`.
+Audited locally by the planning session against the Spec 6 hand-off at `06fce9b8ed` and the saved execution evidence. The external terminal agent implemented and tested the work; this audit is the planning-side acceptance record. At audit time Spec 6 had not been pushed. The clean full-gate result was recorded before the final test-only follow-up commit; the focused follow-up checks and their fail–restore–pass evidence are recorded separately in `docs/kiro-log.md` and under `/home/kaiki/.cache/back-in-the-family/first-playable/15.1/`.
 
 The only untracked worktree item reported by the executor is the user's `.kiro/specs/first-playable/.config.kiro`; it is not part of this audit.
 
@@ -50,6 +50,6 @@ This substitute proves the behavior and checker recognition, but does not retroa
 
 ## Scope and release status
 
-Spec 6 is accepted and audited **locally**. It has not been pushed or deployed; production remains the Spec 5 deployment. The slice intentionally contains no Workers AI call, generated presentation text, replay gallery, deploy button, haunting/Bribe UI, or final B-direction interface. Those belong to subsequent planning, not a Spec 6 supplement.
+Spec 6 is accepted and audited locally. It was pushed to `main` as `223cbf3` after the audit. GitHub Actions run `44713611315` completed successfully on 2026-11-20, including the gates-and-deploy job; the deployed site at <https://back-in-the-family.2290698778.workers.dev> is reachable. The slice intentionally contains no Workers AI call, generated presentation text, replay gallery, deploy button, haunting/Bribe UI, or final B-direction interface. Those belong to subsequent planning, not a Spec 6 supplement.
 
 The next planning unit should therefore begin after this close-out: first the slow-think/Workers AI and deployable Worker seam, then the separate B-direction interface revision and presentation-text layer. No new gameplay or model scope is added to Spec 6 by this audit.

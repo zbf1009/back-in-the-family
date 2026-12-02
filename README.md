@@ -7,6 +7,13 @@
 </p>
 
 <p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/zbf1009/back-in-the-family?style=for-the-badge&labelColor=0A0A0A&color=666662" alt="License: Apache-2.0" /></a>
+  <img src="https://img.shields.io/badge/RUST-1.99_%E2%86%92_WASM-FF5500?style=for-the-badge&logo=rust&logoColor=white&labelColor=0A0A0A" alt="Rust to WebAssembly" />
+  <img src="https://img.shields.io/badge/SVELTE_5-TYPESCRIPT-0A0A0A?style=for-the-badge&logo=svelte&logoColor=FF5500&labelColor=333333" alt="Svelte 5 and TypeScript" />
+  <img src="https://img.shields.io/badge/CLOUDFLARE-WORKERS_AI-0A0A0A?style=for-the-badge&logo=cloudflare&logoColor=FF5500&labelColor=333333" alt="Cloudflare Workers AI" />
+</p>
+
+<p align="center">
   <a href="https://back-in-the-family.2290698778.workers.dev">Play Online</a> ·
   <a href="https://youtu.be/8kBnMgjfPtY">Watch Demo (2:56)</a> ·
   <a href="#deploy-to-cloudflare">Deploy to Cloudflare</a> ·

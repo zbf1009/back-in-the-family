@@ -251,7 +251,7 @@ Each checkpoint is the proof that one phase works, and the point where the Autho
     - Confirm the R15.6 check exits 0 and that no file under `crates/sim-core/src/llm/` or the System One template changed.
     - _Requirements: 15.6, 16.9_
     - Acceptance: one log entry `### Spec: first-playable — final check (<date>)` with the commands and the figures. **STOP.** Report the commit history and the figures to OMP for the audit. Do not push.
-    - Close-out: accepted locally in the [final audit](../../../docs/first-playable-audit.md). No push or deployment.
+    - Close-out: accepted locally in the [final audit](../../../docs/first-playable-audit.md). The Author later approved pushing the accepted Spec 6 history to `main`; commit `223cbf3` contains the audit/status close-out and the enabled main workflow now gates/deploys on success. Deployment remains unconfirmed in this log.
 
 ## Notes
 
