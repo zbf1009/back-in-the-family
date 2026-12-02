@@ -320,7 +320,8 @@ test('main thread stays responsive and the display keeps cadence at every speed'
 
   for (const speed of SPEEDS) {
     const { longTasks, cadence, pausedTick, runToPauseMs } = await measureSpeed(page, speed);
-    const cadenceLimitMs = Math.max(CADENCE_LIMIT_MS, 1000 / (30 * speed) + SAMPLE_INTERVAL_MS);
+    const dayIntervalMs = 1000 / (30 * speed);
+    const cadenceLimitMs = speed < 1 ? dayIntervalMs + CADENCE_LIMIT_MS : CADENCE_LIMIT_MS;
     const maxLongTaskMs = longTasks.reduce((max, d) => (d > max ? d : max), 0);
     // Diagnostic line (not an assertion): the per-speed measurement summary.
     console.log(
